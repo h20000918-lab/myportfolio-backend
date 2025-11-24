@@ -6,9 +6,11 @@ const cron=require('node-cron');
 const {login,authMiddleware}=require('./auth');
 
 const app=express();
-app.use(cors({
-  origin: 'http://localhost:3000',   // フロントのURL
-}));
+//app.use(cors({
+ // origin: 'http://localhost:3000',   // フロントのURL
+//}));
+app.use(cors());
+
 app.use(express.json());
 
 app.post('/login',login);
@@ -31,10 +33,18 @@ cron.schedule("*/1 * * * *",()=>{
  db.all("SELECT id,code FROM stocks",async(e,rows)=>{
    for(const s of rows){
      const d=await getYahoo(s.code);
-     db.run("UPDATE stocks SET current_price=?, dividend_yield=?, updated_at=datetime('now') WHERE id=?",
-       [d.current_price,d.dividend_yield,s.id]);
+db.run(
+  "UPDATE stocks SET current_price=?, dividend_yield=?, per=?, pbr=?, updated_at=datetime('now') WHERE id=?",
+  [d.current_price, d.dividend_yield, d.per, d.pbr, s.id]
+);
+
    }
  });
 });
-app.listen(3001,()=>console.log("Backend running on 3001"));
+//app.listen(3001,()=>console.log("Backend running on 3001"));
+//app.listen(3001, "0.0.0.0", () => console.log("Backend running on 3001"));
+const PORT = process.env.PORT || 3001;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+
 
